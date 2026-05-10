@@ -1,0 +1,17 @@
+{
+  "app_title": "Unificador PDF",
+  "window_width": 1200,
+  "window_height": 760,
+  "preview_zoom": 1.25,
+  "default_output_filename": "unificado.pdf",
+  "supported_extensions": [".pdf"],
+  "allow_duplicates": false,
+  "button_labels": {
+    "add_files": "Anadir PDFs",
+    "remove_selected": "Quitar seleccionado",
+    "move_up": "Subir",
+    "move_down": "Bajar",
+    "clear_all": "Limpiar lista",
+    "merge": "Generar PDF unico"
+  }
+}
