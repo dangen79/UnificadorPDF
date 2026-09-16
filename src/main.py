@@ -11,7 +11,8 @@ from pdf_merger_app.ui import MainWindow
 def main() -> int:
     app = QApplication(sys.argv)
     cfg = load_config()
-    window = MainWindow(cfg)
+    initial_paths = sys.argv[1:]
+    window = MainWindow(cfg, initial_paths=initial_paths)
     window.show()
     return app.exec()
 

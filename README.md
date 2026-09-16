@@ -3,18 +3,19 @@
 Aplicacion de escritorio en Python para:
 
 - Arrastrar y soltar PDFs desde Finder (macOS) o Explorer (Windows).
+- Seleccionar PDFs en Explorer/Finder y enviarlos a la app desde el menu contextual (ver [Integracion con el menu contextual](#integracion-con-el-menu-contextual)).
 - Reordenar archivos (arrastrando dentro de la lista o con botones subir/bajar).
 - Previsualizar la primera pagina de cada PDF.
 - Generar un unico PDF final con el orden definido.
 
 ## Estructura
 
-- `src/main.py`: punto de entrada.
+- `src/main.py`: punto de entrada; acepta rutas de PDF como argumentos de linea de comandos.
 - `src/pdf_merger_app/ui.py`: interfaz grafica y flujo principal.
 - `src/pdf_merger_app/pdf_ops.py`: lectura, previsualizacion y unificacion de PDFs.
 - `src/pdf_merger_app/config.py`: carga de configuracion y soporte para ejecutables.
 - `config/app_config.json`: textos y parametros editables.
-- `scripts/`: setup, ejecucion y build para macOS/Windows.
+- `scripts/`: setup, ejecucion, build e integracion con el menu contextual para macOS/Windows.
 - `assets/icon.ico`: icono de la aplicacion (debes colocarlo aqui).
 
 ## Requisitos
@@ -65,6 +66,36 @@ scripts\build_windows.bat
 Salida esperada:
 
 - `dist\UnificadorPDF\UnificadorPDF.exe`
+
+## Integracion con el menu contextual
+
+Ademas de arrastrar y soltar, puedes seleccionar uno o varios PDF en el explorador de archivos y enviarlos directamente a Unificador PDF desde el menu contextual. La app se abre con esos archivos ya cargados en la lista, lista para reordenar y unir.
+
+### Windows
+
+1. Genera el ejecutable: `scripts\build_windows.bat` (produce `dist\UnificadorPDF\UnificadorPDF.exe`).
+2. Registra la entrada de menu (no requiere permisos de administrador, se instala solo para tu usuario):
+   ```bat
+   scripts\register_context_menu_windows.bat
+   ```
+   Si el `.exe` esta en otra ruta, pasala como argumento: `scripts\register_context_menu_windows.bat "C:\ruta\UnificadorPDF.exe"`.
+3. Selecciona uno o varios PDF en el Explorador, boton derecho -> **Unir con Unificador PDF**.
+4. Para quitar la entrada: `scripts\unregister_context_menu_windows.bat`.
+
+Internamente se registra una clave en `HKCU\Software\Classes\SystemFileAssociations\.pdf\shell` con `MultiSelectModel=Player`, lo que permite que Explorer lance la app **una sola vez** con todos los PDF seleccionados como argumentos, en vez de abrir una instancia por archivo.
+
+### macOS
+
+1. Genera la app: `./scripts/build_mac.sh` (produce `dist/UnificadorPDF.app`) e instalala en `/Applications` (o `~/Applications`).
+2. Instala la Quick Action de Finder:
+   ```bash
+   chmod +x scripts/install_quick_action_mac.sh
+   ./scripts/install_quick_action_mac.sh
+   ```
+3. Selecciona uno o varios PDF en Finder, boton derecho -> **Quick Actions** (o **Servicios** en versiones antiguas de macOS) -> **Unir con Unificador PDF**.
+4. Para desinstalarla: `./scripts/uninstall_quick_action_mac.sh`.
+
+La Quick Action (`scripts/mac/UnificadorPDF.workflow`) ejecuta la app pasando las rutas seleccionadas como argumentos (`open -na ".../UnificadorPDF.app" --args "$@"`). Al ser un workflow de Automator generado a mano, si Finder no la lista tras instalarla, abre el `.workflow` una vez con Automator para que macOS lo valide y vuelve a intentarlo.
 
 ## Configuracion
 

@@ -58,7 +58,7 @@ class PDFListWidget(QListWidget):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, config: dict) -> None:
+    def __init__(self, config: dict, initial_paths: list[str] | None = None) -> None:
         super().__init__()
         self.cfg = config
         self.setWindowTitle(self.cfg["app_title"])
@@ -78,6 +78,9 @@ class MainWindow(QMainWindow):
 
         root_layout.addWidget(splitter)
         self.setCentralWidget(root)
+
+        if initial_paths:
+            self._add_paths(initial_paths)
 
     def _build_left_panel(self) -> QWidget:
         container = QWidget()
