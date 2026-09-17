@@ -148,6 +148,12 @@ class MainWindow(QMainWindow):
         paths = [url.toLocalFile() for url in urls]
         self._add_paths(paths)
 
+    def handle_external_files(self, paths: list[str]) -> None:
+        self._add_paths(paths)
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
     def _pick_files(self) -> None:
         files, _ = QFileDialog.getOpenFileNames(
             self,

@@ -82,7 +82,7 @@ Ademas de arrastrar y soltar, puedes seleccionar uno o varios PDF en el explorad
 3. Selecciona uno o varios PDF en el Explorador, boton derecho -> **Unir con Unificador PDF**.
 4. Para quitar la entrada: `scripts\unregister_context_menu_windows.bat`.
 
-Internamente se registra una clave en `HKCU\Software\Classes\SystemFileAssociations\.pdf\shell` con `MultiSelectModel=Player`, lo que permite que Explorer lance la app **una sola vez** con todos los PDF seleccionados como argumentos, en vez de abrir una instancia por archivo.
+Internamente se registra una clave en `HKCU\Software\Classes\SystemFileAssociations\.pdf\shell` con `MultiSelectModel=Player` (permite seleccionar hasta 100 PDF a la vez). Ojo: para un verbo de tipo "command" como este, Explorer sigue lanzando el ejecutable **una vez por cada archivo seleccionado** (es una limitacion conocida de Windows, `MultiSelectModel` no cambia eso). Para que el usuario vea una unica ventana con todos los PDF, la propia app implementa coordinacion entre esos procesos (`src/pdf_merger_app/single_instance.py`): el primero en arrancar se convierte en "lider" (via un lock de memoria compartida) y muestra la ventana; los demas detectan que ya hay un lider, le reenvian su PDF por un socket local y se cierran sin abrir ventana.
 
 ### macOS
 
