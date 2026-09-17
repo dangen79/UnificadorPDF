@@ -23,6 +23,9 @@ pyinstaller \
   --windowed \
   --name "UnificadorPDF" \
   --icon "$ICON_PATH" \
+  --distpath "$ROOT_DIR/dist" \
+  --workpath "$ROOT_DIR/build" \
+  --specpath "$ROOT_DIR" \
   --add-data "$ROOT_DIR/config/app_config.json:config" \
   "$ROOT_DIR/src/main.py"
 
