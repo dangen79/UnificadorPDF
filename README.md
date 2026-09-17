@@ -79,10 +79,13 @@ Ademas de arrastrar y soltar, puedes seleccionar uno o varios PDF en el explorad
    scripts\register_context_menu_windows.bat
    ```
    Si el `.exe` esta en otra ruta, pasala como argumento: `scripts\register_context_menu_windows.bat "C:\ruta\UnificadorPDF.exe"`.
-3. Selecciona uno o varios PDF en el Explorador, boton derecho -> **Unir con Unificador PDF**.
+3. Selecciona uno o varios archivos en el Explorador (pueden ser una mezcla de PDF y otros tipos; los que no sean PDF se ignoran al cargarlos), boton derecho -> **Unir con Unificador PDF**.
 4. Para quitar la entrada: `scripts\unregister_context_menu_windows.bat`.
 
-Internamente se registra una clave en `HKCU\Software\Classes\SystemFileAssociations\.pdf\shell` con `MultiSelectModel=Player` (permite seleccionar hasta 100 PDF a la vez). Ojo: para un verbo de tipo "command" como este, Explorer sigue lanzando el ejecutable **una vez por cada archivo seleccionado** (es una limitacion conocida de Windows, `MultiSelectModel` no cambia eso). Para que el usuario vea una unica ventana con todos los PDF, la propia app implementa coordinacion entre esos procesos (`src/pdf_merger_app/single_instance.py`): el primero en arrancar se convierte en "lider" (via un lock de memoria compartida) y muestra la ventana; los demas detectan que ya hay un lider, le reenvian su PDF por un socket local y se cierran sin abrir ventana.
+Detalles internos:
+
+- La clave se registra en `HKCU\Software\Classes\*\shell\UnificadorPDF`, es decir, de forma **generica** (aplica a cualquier archivo), no solo a `.pdf`. Windows 11 releva a "Mostrar mas opciones" las entradas registradas especificamente por extension (`SystemFileAssociations\.pdf\shell`), pero promociona al primer nivel del menu las genericas -- asi es como aparecen directamente "Abrir con Code", "WinRAR", etc. Como contrapartida, veras "Unir con Unificador PDF" al hacer clic derecho en cualquier archivo, no solo en PDF; si seleccionas archivos que no son PDF, `normalize_pdf_paths` (en `pdf_ops.py`) los descarta y no se anaden a la lista.
+- Tambien se fija `MultiSelectModel=Player` (permite seleccionar hasta 100 archivos a la vez). Ojo: para un verbo de tipo "command" como este, Explorer sigue lanzando el ejecutable **una vez por cada archivo seleccionado** (es una limitacion conocida de Windows, `MultiSelectModel` no cambia eso). Para que el usuario vea una unica ventana con todos los PDF, la propia app implementa coordinacion entre esos procesos (`src/pdf_merger_app/single_instance.py`): el primero en arrancar se convierte en "lider" (via un lock de memoria compartida) y muestra la ventana; los demas detectan que ya hay un lider, le reenvian su PDF por un socket local y se cierran sin abrir ventana.
 
 ### macOS
 
